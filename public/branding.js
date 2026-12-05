@@ -1,10 +1,10 @@
 import {config} from './config.js';
-export const themeFor=d=>['lhp','vcpd','default'].includes(d.branding?.theme)?d.branding.theme:d.code==='LHP'?'lhp':d.code==='VCPD'?'vcpd':'default';
+export const themeFor=d=>['lhp','vcpd','lcso','default'].includes(d.branding?.theme)?d.branding.theme:d.code==='LHP'?'lhp':d.code==='VCPD'?'vcpd':d.code==='LCSO'?'lcso':'default';
 export function sealFor(d){
  const p=d.branding?.logo_path;
  return typeof p==='string'&&/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(png|jpg|webp)$/.test(p)&&p.startsWith(d.id+'/')?config.supabaseUrl+'/storage/v1/object/public/department-logos/'+p:d.code==='LHP'?'/lhp-seal.svg':'/ldle-seal.svg';
 }
-export function applyTheme(d){document.body.classList.remove('theme-lhp','theme-vcpd','theme-default');document.body.classList.add('theme-'+themeFor(d))}
+export function applyTheme(d){document.body.classList.remove('theme-lhp','theme-vcpd','theme-lcso','theme-default');document.body.classList.add('theme-'+themeFor(d))}
 export async function brandingPage({app,client,session,esc,isCurrent,onSaved}){
  app.innerHTML='<div class="eyebrow">SYSTEM ADMINISTRATION</div><h1>Department Branding</h1><p>Upload department logos and select a theme. Changes are stored in NEXUS, not GitHub.</p><div id="branding-content">Checking access…</div>';
  const root=app.querySelector('#branding-content');
@@ -18,7 +18,7 @@ export async function brandingPage({app,client,session,esc,isCurrent,onSaved}){
  function draw(){
  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}
  const dept=departments.find(x=>x.id===picker.value);if(!dept)return;
- editor.innerHTML='<form class="card branding-editor"><h2>'+esc(dept.name)+'</h2><img class="branding-preview" src="'+esc(sealFor(dept))+'" alt="Current department logo"><label>Upload logo (PNG, WEBP or JPEG, maximum 2 MB)<input name="logo" type="file" accept="image/png,image/webp,image/jpeg"></label><label>Colour theme<select name="theme"><option value="default">LDLE · Navy and gold</option><option value="lhp">LHP · Black and tan</option><option value="vcpd">VCPD · White and blue</option></select></label><div class="directory-actions"><button class="gold" type="submit">Save branding</button><button type="button" id="branding-reset">Restore default logo</button></div><p role="status"></p></form>';
+ editor.innerHTML='<form class="card branding-editor"><h2>'+esc(dept.name)+'</h2><img class="branding-preview" src="'+esc(sealFor(dept))+'" alt="Current department logo"><label>Upload logo (PNG, WEBP or JPEG, maximum 2 MB)<input name="logo" type="file" accept="image/png,image/webp,image/jpeg"></label><label>Colour theme<select name="theme"><option value="default">LDLE · Navy and gold</option><option value="lhp">LHP · Black and tan</option><option value="vcpd">VCPD · White and blue</option><option value="lcso">LCSO · Forest green and gold</option></select></label><div class="directory-actions"><button class="gold" type="submit">Save branding</button><button type="button" id="branding-reset">Restore default logo</button></div><p role="status"></p></form>';
  const form=editor.querySelector('form'),status=form.querySelector('[role=status]'),file=form.elements.logo;form.elements.theme.value=themeFor(dept);
  file.onchange=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;const f=file.files[0];if(f&&['image/png','image/webp','image/jpeg'].includes(f.type)&&f.size<=2097152){previewUrl=URL.createObjectURL(f);form.querySelector('img').src=previewUrl;status.textContent='Preview only — save to apply.'}else{form.querySelector('img').src=sealFor(dept);if(f)status.textContent='Choose a PNG, WEBP or JPEG under 2 MB.'}};
  async function save(reset=false){
