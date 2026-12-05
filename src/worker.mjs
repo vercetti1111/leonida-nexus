@@ -1,8 +1,10 @@
+import {detectDepartments} from './department-access.mjs';
 import {departmentLogin} from './login.mjs';
 import {mirrorMail} from './mail.mjs';
 const hex=(s,n)=>{if(typeof s!=='string'||s.length!==n*2||!/^[0-9a-f]+$/i.test(s))throw Error('invalid hex');return Uint8Array.from(s.match(/../g),x=>parseInt(x,16))};
 export default {async fetch(req,env){
  const url=new URL(req.url);
+ if(url.pathname==='/api/auth/detect-departments')return detectDepartments(req,env);
  if(url.pathname==='/api/auth/department-login')return departmentLogin(req,env);
  if(url.pathname==='/api/mail/mirror')return mirrorMail(req,env);
  if(url.pathname!='/api/discord/interactions')return env.ASSETS.fetch(req);
