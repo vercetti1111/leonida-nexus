@@ -28,15 +28,15 @@ function formatted(body,esc){return String(body).split(/\r?\n/).map(line=>{
  if(/^\d+\. /.test(line))return '<div class="mail-indent">'+inline(line,esc)+'</div>';
  return '<div>'+ (line?inline(line,esc):'&nbsp;')+'</div>';
 }).join('')}
-export async function mailPage({app,client,session,esc,isCurrent,initialThread}){
- app.innerHTML='<div class="eyebrow">LEONIDA HIGHWAY PATROL · INTERNAL COMMUNICATIONS</div><h1>NEXUS Mail</h1>';
+export async function mailPage({app,client,session,esc,isCurrent,initialThread,departmentId,departmentName}){
+ app.innerHTML='<div class="eyebrow">'+esc(departmentName.toUpperCase())+' · INTERNAL COMMUNICATIONS</div><h1>NEXUS Mail</h1>';
  if(!session||!client){app.innerHTML+='<div class="notice">Sign in with Discord to open your departmental mailbox.</div>';return}
  const user=session.user.id;
  const {data:members,error:memberError}=await client.from('memberships').select('id,department_id,departments(code)').eq('user_id',user).eq('active',true);
  if(!isCurrent())return;
  if(memberError){app.innerHTML+='<p class="notice">'+esc(memberError.message)+'</p>';return}
- const membership=members.find(m=>m.departments?.code==='LHP');
- if(!membership){app.innerHTML+='<div class="notice">Your email address is created automatically when an approved LHP personnel membership is activated. Contact command staff.</div>';return}
+ const membership=members.find(m=>m.department_id===departmentId);
+ if(!membership){app.innerHTML+='<div class="notice">Your email address is created automatically when an approved departmental personnel membership is activated. Contact command staff.</div>';return}
  const own=membership.id;
  app.innerHTML+='<p id="mail-address">Loading mailbox…</p><p id="mail-notice" class="mail-status" role="status"></p><div class="mail-shell"><aside class="card mail-nav"><button class="gold" data-folder="compose">＋ New email</button><button data-folder="all">All mail</button><button data-folder="inbox">Inbox</button><button data-folder="sent">Sent</button><button data-folder="contacts">Contacts</button><button data-folder="refresh">Refresh</button><p>Messages are internal roleplay correspondence. If Discord delivery is enabled, content is copied into a private thread accessible to the participants and authorised Discord moderators.</p></aside><section class="mail-panel" id="mail-panel">Loading…</section></div>';
  const panel=app.querySelector('#mail-panel'),notice=app.querySelector('#mail-notice');
@@ -48,8 +48,8 @@ export async function mailPage({app,client,session,esc,isCurrent,initialThread})
  const route=tid=>history.replaceState(null,'',location.pathname+location.search+(tid?'#mail/'+tid:'#mail'));
  async function load(){
   const [a,t,m]=await Promise.all([
-   client.from('mail_accounts').select('id,character_name,address').eq('department_id',membership.department_id).eq('active',true).order('address'),
-   client.from('mail_threads').select('id,sender_account,recipient_account,subject,created_at,discord_thread_id').or('sender_account.eq.'+own+',recipient_account.eq.'+own).order('created_at',{ascending:false}).limit(200),
+   client.from('mail_accounts').select('id,character_name,address').eq('active',true).order('address'),
+   client.from('mail_threads').select('id,sender_account,recipient_account,subject,created_at,discord_thread_id,discord_guild_id').or('sender_account.eq.'+own+',recipient_account.eq.'+own).order('created_at',{ascending:false}).limit(200),
    client.from('mail_messages').select('thread_id,sender_account,created_at').order('created_at',{ascending:false}).limit(1000)
   ]);
   const problem=[a,t,m].find(x=>x.error);if(problem)throw problem.error;
@@ -73,7 +73,7 @@ export async function mailPage({app,client,session,esc,isCurrent,initialThread})
   panel.querySelector('.mail-search').oninput=e=>filter(e.target.value);filter('');
  }
  function showContacts(){
-  view++;route();setFolder('contacts');panel.innerHTML='<div class="card"><h2>Department directory</h2><p>Active LHP mail accounts</p><input type="search" class="mail-search" aria-label="Search contacts" placeholder="Search names or email addresses"><div class="mail-contacts"></div></div>';
+  view++;route();setFolder('contacts');panel.innerHTML='<div class="card"><h2>Statewide email directory</h2><p>Active departmental mail accounts</p><input type="search" class="mail-search" aria-label="Search contacts" placeholder="Search names or email addresses"><div class="mail-contacts"></div></div>';
   const root=panel.querySelector('.mail-contacts');
   const update=q=>{const rows=accounts.filter(a=>a.id!==own&&(a.character_name+' '+a.address).toLowerCase().includes(q.toLowerCase()));root.innerHTML=rows.map(a=>'<div class="mail-contact"><div><strong>'+esc(a.character_name)+'</strong><p>'+esc(a.address)+'</p></div><button data-recipient="'+esc(a.id)+'">Email</button></div>').join('')||'<p>No other active mail accounts.</p>';root.querySelectorAll('[data-recipient]').forEach(b=>b.onclick=()=>compose(accounts.find(a=>a.id===b.dataset.recipient)?.address||''))};
   panel.querySelector('.mail-search').oninput=e=>update(e.target.value);update('');
@@ -119,7 +119,7 @@ export async function mailPage({app,client,session,esc,isCurrent,initialThread})
   });
  }
  function compose(to=''){
-  if(!active())return;view++;route();setFolder('compose');panel.innerHTML='<form class="card mail-compose"><h2>New email</h2><p>From: '+esc(me.address)+'</p><label>To<input name="to" type="email" list="mail-directory" placeholder="firstname.lastname@lhp.gov" required autocomplete="off" value="'+esc(to)+'"></label><datalist id="mail-directory">'+accounts.filter(x=>x.id!==own).map(x=>'<option value="'+esc(x.address)+'">'+esc(x.character_name)+'</option>').join('')+'</datalist><label>Subject<input name="subject" required maxlength="150" placeholder="Subject"></label>'+editorHTML()+'<div class="mail-actions"><button type="submit" class="gold">Send email</button><button type="button" class="mail-cancel">Cancel</button></div></form>';
+  if(!active())return;view++;route();setFolder('compose');panel.innerHTML='<form class="card mail-compose"><h2>New email</h2><p>From: '+esc(me.address)+'</p><label>To<input name="to" type="email" list="mail-directory" placeholder="firstname.lastname@department.gov" required autocomplete="off" value="'+esc(to)+'"></label><datalist id="mail-directory">'+accounts.filter(x=>x.id!==own).map(x=>'<option value="'+esc(x.address)+'">'+esc(x.character_name)+'</option>').join('')+'</datalist><label>Subject<input name="subject" required maxlength="150" placeholder="Subject"></label>'+editorHTML()+'<div class="mail-actions"><button type="submit" class="gold">Send email</button><button type="button" class="mail-cancel">Cancel</button></div></form>';
   const form=panel.querySelector('form');form.querySelector('.mail-cancel').onclick=()=>showList();attachEditor(form);bindSend(form,null);
  }
  async function showThread(tid){
@@ -130,7 +130,7 @@ export async function mailPage({app,client,session,esc,isCurrent,initialThread})
   const {data:messages,error}=await client.from('mail_messages').select('id,sender_account,body,created_at,discord_status').eq('thread_id',tid).order('created_at');
   if(!active()||token!==view)return;
   if(error){panel.innerHTML='<div class="notice">'+esc(error.message)+'</div>';return}
-  panel.innerHTML='<div class="card mail-thread-heading"><button class="mail-back">← All mail</button><h2>'+esc(thread.subject)+'</h2><p>'+esc(address(thread.sender_account))+' ↔ '+esc(address(thread.recipient_account))+'</p>'+(thread.discord_thread_id?'<a href="https://discord.com/channels/1514843671437119498/'+esc(thread.discord_thread_id)+'" target="_blank" rel="noopener noreferrer">Open Discord thread</a>':'<span class="tag">Discord thread not yet delivered</span>')+'</div><div class="mail-chain">'+messages.map(m=>'<article class="card mail-message"><div class="mail-item-top"><strong>'+esc(name(m.sender_account))+'</strong><small>'+esc(date(m.created_at))+'</small></div><p class="mail-from">'+esc(address(m.sender_account))+'</p><div class="mail-rendered">'+formatted(m.body,esc)+'</div><div class="mail-attachments" data-files="'+esc(m.id)+'"></div><div class="mail-delivery"><small>Discord: '+esc(m.discord_status)+'</small>'+(m.sender_account===own&&m.discord_status!=='delivered'?'<button data-retry="'+esc(m.id)+'">Retry Discord delivery</button>':'')+'</div></article>').join('')+'</div><form class="card mail-compose"><h2>Reply</h2>'+editorHTML()+'<button type="submit" class="gold">Send reply</button></form>';
+  panel.innerHTML='<div class="card mail-thread-heading"><button class="mail-back">← All mail</button><h2>'+esc(thread.subject)+'</h2><p>'+esc(address(thread.sender_account))+' ↔ '+esc(address(thread.recipient_account))+'</p>'+(thread.discord_thread_id&&thread.discord_guild_id?'<a href="https://discord.com/channels/'+esc(thread.discord_guild_id)+'/'+esc(thread.discord_thread_id)+'" target="_blank" rel="noopener noreferrer">Open Discord thread</a>':'<span class="tag">Discord thread not yet delivered</span>')+'</div><div class="mail-chain">'+messages.map(m=>'<article class="card mail-message"><div class="mail-item-top"><strong>'+esc(name(m.sender_account))+'</strong><small>'+esc(date(m.created_at))+'</small></div><p class="mail-from">'+esc(address(m.sender_account))+'</p><div class="mail-rendered">'+formatted(m.body,esc)+'</div><div class="mail-attachments" data-files="'+esc(m.id)+'"></div><div class="mail-delivery"><small>Discord: '+esc(m.discord_status)+'</small>'+(m.sender_account===own&&m.discord_status!=='delivered'?'<button data-retry="'+esc(m.id)+'">Retry Discord delivery</button>':'')+'</div></article>').join('')+'</div><form class="card mail-compose"><h2>Reply</h2>'+editorHTML()+'<button type="submit" class="gold">Send reply</button></form>';
   panel.querySelector('.mail-back').onclick=()=>showList();
   const reply=panel.querySelector('form');attachEditor(reply);bindSend(reply,thread);
   panel.querySelectorAll('[data-retry]').forEach(b=>b.onclick=async()=>{b.disabled=true;tell('Delivering to Discord…');const err=await deliver(b.dataset.retry);tell(err||'Discord delivery successful.');try{await load();if(active()&&token===view)await showThread(tid)}catch(e){tell(e.message)}});
