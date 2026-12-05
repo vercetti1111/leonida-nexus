@@ -40,7 +40,7 @@ export async function mirrorMail(req,env){
  let input;try{const raw=await req.text();if(raw.length>1024)return json({error:'Invalid request.'},400);input=JSON.parse(raw)}catch{return json({error:'Invalid request.'},400)}
  const mid=input?.messageId;
  if(!UUID.test(mid||''))return json({error:'Invalid message ID.'},400);
- if(!env.SUPABASE_SECRET_KEY||!env.DISCORD_BOT_TOKEN||!SNOWFLAKE.test(env.DISCORD_MAIL_CHANNEL_ID||'')||!SNOWFLAKE.test(env.DISCORD_GUILD_ID||''))return json({error:'Discord mail delivery is not configured yet. Your website email remains saved.'},503);
+ const missing=[];if(!env.SUPABASE_SECRET_KEY)missing.push('SUPABASE_SECRET_KEY');if(!env.DISCORD_BOT_TOKEN)missing.push('DISCORD_BOT_TOKEN');if(!SNOWFLAKE.test(env.DISCORD_MAIL_CHANNEL_ID||''))missing.push('DISCORD_MAIL_CHANNEL_ID');if(!SNOWFLAKE.test(env.DISCORD_GUILD_ID||''))missing.push('DISCORD_GUILD_ID');if(missing.length)return json({error:'Discord mail configuration missing or invalid: '+missing.join(', ')+'. Your email remains saved.'},503);
  let user,visible,own;
  try{
   user=await supa('/auth/v1/user',{token});
