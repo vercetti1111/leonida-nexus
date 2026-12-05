@@ -1,10 +1,10 @@
-export async function reportsPage({app,client,session,esc,isCurrent}){
+export async function reportsPage({app,client,session,esc,isCurrent,departmentId}){
 app.innerHTML='<div class="eyebrow">DEPARTMENT OPERATIONS</div><h1>Reports Desk</h1><p>Submit completed in-game MDT reports for supervisory review.</p>';
 if(!session){app.innerHTML+='<div class="notice">Sign in with Discord to access your reports.</div>';return}
-const {data:members,error}=await client.from('memberships').select('id,department_id,character_name,callsign,rank_name,departments(code,name)').eq('user_id',session.user.id).eq('active',true);
+const {data:members,error}=await client.from('memberships').select('id,department_id,character_name,callsign,rank_name,departments(code,name)').eq('user_id',session.user.id).eq('active',true).eq('department_id',departmentId);
 if(!isCurrent())return;
 if(error||!members?.length){app.innerHTML+='<div class="notice">'+esc(error?.message||'An active personnel membership is required.')+'</div>';return}
-const m=members.find(x=>x.departments?.code==='LHP')||members[0];
+const m=members[0];
 app.innerHTML+='<p>'+esc(m.callsign+' · '+m.rank_name+' '+m.character_name+' · '+m.departments?.name)+'</p><p id="report-notice" role="status"></p><section id="report-desk">Loading reports…</section>';
 const root=app.querySelector('#report-desk'),notice=app.querySelector('#report-notice');let mode='mine',filter='all',search='';
 const tell=s=>{if(isCurrent())notice.textContent=s};
