@@ -172,3 +172,52 @@ body.theme-vcpd,body.theme-vcpd.workstation-mode{background:#eef4ff;color:#12213
 .nc-preferences label{display:flex;align-items:center;gap:4px}.nc-preferences input[type=checkbox]{width:auto;margin:4px}
 .nc-toast{position:fixed;right:12px;bottom:64px;z-index:39;width:min(350px,calc(100vw - 24px));background:var(--nc-card);color:var(--nc-text);border:1px solid var(--nc-border);border-left:4px solid var(--nc-accent);box-shadow:0 8px 30px #0004;border-radius:10px;padding:18px;overflow-wrap:anywhere}
 @media(max-width:680px){.ws-tray{gap:4px}.ws-notification-centre{right:8px;bottom:62px}}
+
+/* LCSO forest green, sheriff gold and ivory */
+body.theme-lcso,body.theme-lcso.workstation-mode{background:#eaf0e9;color:#16332b}
+.theme-lcso header,.theme-lcso .card,.theme-lcso .notice{background:#faf9f3;border-color:#c2cdbd;color:#16332b}
+.theme-lcso p,.theme-lcso .brand small,.theme-lcso footer,.theme-lcso .directory-hint{color:#456459}
+.theme-lcso .hero{background:linear-gradient(115deg,#faf9f3,#e8eee5);border-color:#c2cdbd}
+.theme-lcso .eyebrow,.theme-lcso .tag,.theme-lcso a,.theme-lcso .mark,.theme-lcso .report-table th{color:#06483c}
+.theme-lcso button,.theme-lcso input,.theme-lcso select,.theme-lcso textarea{background:#faf9f3;border:1px solid #a7b9a6;color:#16332b;border-radius:6px}
+.theme-lcso select{padding:10px}
+.theme-lcso input[type=checkbox]{width:auto;margin:8px}
+.theme-lcso .gold,.theme-lcso .discord{background:#06483c;color:#faf9f3;border:0}
+.theme-lcso button:hover:not(:disabled){border-color:#06483c}
+.theme-lcso button:focus-visible,.theme-lcso input:focus-visible,.theme-lcso select:focus-visible,.theme-lcso textarea:focus-visible{outline:2px solid #06483c}
+.theme-lcso .ws-wallpaper{background:radial-gradient(ellipse at 65% 43%,#faf9f3 0,#c7d9cb 35%,#6e9b88 85%)}
+.theme-lcso .ws-wallmark{color:#06483c;text-shadow:none}
+.theme-lcso .ws-wallmark small,.theme-lcso .ws-tray,.theme-lcso .ws-tray div,.theme-lcso .ws-menu-heading small{color:#456459}
+.theme-lcso .ws-wallmark img{filter:drop-shadow(0 10px 20px #06483c30)}
+.theme-lcso .ws-shortcut svg,.theme-lcso .ws-taskbar svg,.theme-lcso .ws-launcher svg,.theme-lcso .ws-titlebar svg{color:#06483c;filter:none}
+.theme-lcso .ws-window,.theme-lcso .ws-start-menu{background:#faf9f3;border-color:#c2cdbd;box-shadow:0 15px 45px #06483c1f}
+.theme-lcso .ws-titlebar,.theme-lcso .ws-taskbar{background:#f0f3ec;border-color:#c2cdbd;color:#16332b}
+.theme-lcso .ws-menu-heading,.theme-lcso .ws-menu-footer{border-color:#c2cdbd}
+.theme-lcso button.ws-shortcut:hover,.theme-lcso button.ws-launcher:hover,.theme-lcso .ws-taskbar button:hover,.theme-lcso .ws-taskbar button[aria-expanded=true],.theme-lcso .ws-window-controls button:hover{background:#dce8d9}
+.theme-lcso #ws-close:hover{background:#b82e36;color:white}
+.theme-lcso #ws-task-current{background:#dce8d9;border-bottom:2px solid #06483c}
+.theme-lcso .mail-nav button[aria-current=page],.theme-lcso .report-controls button[aria-current=page]{background:#dce8d9;color:#06483c;border-color:#a7b9a6}
+.theme-lcso .mail-item{background:#f0f3ec!important}
+.theme-lcso .mail-item:hover,.theme-lcso .mail-item:focus-visible{background:#dce8d9!important;border-color:#06483c!important}
+.theme-lcso .mail-body,.theme-lcso .mail-preview,.theme-lcso .report-form textarea,.theme-lcso .report-action textarea{background:#f0f3ec;color:#16332b;border-color:#a7b9a6}
+.theme-lcso .mail-item small,.theme-lcso .mail-editor-meta small,.theme-lcso .mail-delivery small,.theme-lcso .mail-file-label,.theme-lcso .mail-quote{color:#456459}
+.theme-lcso .mail-status,.theme-lcso #directory-message{color:#06483c!important}
+.theme-lcso .mail-contact,.theme-lcso .mail-delivery,.theme-lcso .report-table th,.theme-lcso .report-table td{border-color:#c2cdbd}
+.theme-lcso .mail-quote{border-color:#06483c}
+.theme-lcso .mail-file-label input::file-selector-button{background:#dce8d9;color:#16332b;border-color:#a7b9a6}
+.theme-lcso .report-status.pending{color:#845b00}.theme-lcso .report-status.approved{color:#167044}.theme-lcso .report-status.returned{color:#b12636}
+.department-gate button.option-lcso{background:#faf9f3;color:#16332b;border-color:#a7b9a6}.department-gate button.option-lcso small{color:#456459}.department-gate button.option-lcso:hover{background:#dce8d9}
+
+.theme-lcso button.ws-shortcut{background:transparent;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 5px;font-size:12px;text-align:center}
+.theme-lcso .ws-window-controls button{border:0;border-radius:0;background:transparent;min-width:44px;font-size:19px;padding:0}
+.theme-lcso .ws-taskbar button{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid transparent;background:transparent;border-radius:5px;white-space:nowrap;font-size:13px;min-height:40px}
+.theme-lcso button.ws-launcher{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;padding:12px}
+.theme-lcso .ws-taskbar,.theme-lcso .ws-titlebar{background:#06483c;color:#faf9f3;border-color:#ad913c}
+.theme-lcso .ws-taskbar button,.theme-lcso .ws-window-controls button,.theme-lcso .ws-tray,.theme-lcso .ws-tray div{color:#faf9f3}
+.theme-lcso .ws-taskbar svg,.theme-lcso .ws-titlebar svg{color:#e0c77b}
+.theme-lcso .ws-taskbar button:hover,.theme-lcso .ws-taskbar button[aria-expanded=true],.theme-lcso .ws-window-controls button:hover,.theme-lcso #ws-task-current{background:#286555;border-color:#ad913c}
+.theme-lcso .ws-wallmark{color:#06483c}.theme-lcso .ws-wallmark img{filter:drop-shadow(0 8px 18px #06483c30)}
+.theme-lcso .gold{background:#ad913c;color:#102a21}.theme-lcso .eyebrow,.theme-lcso .tag{color:#70601d}
+.theme-lcso .ws-notification-centre,.theme-lcso .nc-toast{--nc-bg:#f0f3ec;--nc-card:#faf9f3;--nc-border:#c2cdbd;--nc-text:#16332b;--nc-muted:#456459;--nc-accent:#06483c}
+.theme-lcso #ws-notify-count{background:#e0c77b;color:#16332b}
+@media(max-width:680px){.theme-lcso .ws-taskbar button{padding:8px}}
