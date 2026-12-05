@@ -1,0 +1,3 @@
+const {DISCORD_APPLICATION_ID:id='1578728036843388938',DISCORD_GUILD_ID:guild,DISCORD_BOT_TOKEN:token}=process.env;
+if(!/^\d+$/.test(id)||!/^\d+$/.test(guild||'')||!token)throw Error('Set DISCORD_GUILD_ID and DISCORD_BOT_TOKEN locally.');
+for(const command of [{name:'hub',description:'Open the Leonida emergency services portal'},{name:'ping',description:'Check NEXUS bot status'}]){const res=await fetch('https://discord.com/api/v10/applications/'+id+'/guilds/'+guild+'/commands',{method:'POST',headers:{Authorization:'Bot '+token,'Content-Type':'application/json'},body:JSON.stringify(command)});if(!res.ok)throw Error('Registration failed: HTTP '+res.status);console.log('Registered /'+command.name);}
