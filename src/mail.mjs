@@ -40,7 +40,8 @@ export async function mirrorMail(req,env){
  let input;try{const raw=await req.text();if(raw.length>1024)return json({error:'Invalid request.'},400);input=JSON.parse(raw)}catch{return json({error:'Invalid request.'},400)}
  const mid=input?.messageId;
  if(!UUID.test(mid||''))return json({error:'Invalid message ID.'},400);
- const missing=[];if(!env.SUPABASE_SECRET_KEY)missing.push('SUPABASE_SECRET_KEY');if(!env.DISCORD_BOT_TOKEN)missing.push('DISCORD_BOT_TOKEN');if(missing.length)return json({error:'Discord mail configuration missing or invalid: '+missing.join(', ')+'. Your email remains saved.'},503);
+ const mailKey=env.DISCORD_EMAILS||env.SUPABASE_SECRET_KEY;
+ const missing=[];if(!mailKey)missing.push('DISCORD_EMAILS (or SUPABASE_SECRET_KEY)');if(!env.DISCORD_BOT_TOKEN)missing.push('DISCORD_BOT_TOKEN');if(missing.length)return json({error:'Discord mail configuration missing or invalid: '+missing.join(', ')+'. Your email remains saved.'},503);
  let user,visible,own;
  try{
   user=await supa('/auth/v1/user',{token});
@@ -50,7 +51,7 @@ export async function mirrorMail(req,env){
   if(!own)return json({error:'Only the original sender can deliver this message.'},403);
  }catch{return json({error:'Unable to verify your account.'},401)}
  if(visible.discord_status==='delivered')return json({ok:true,alreadyDelivered:true});
- const admin={key:env.SUPABASE_SECRET_KEY};
+ const admin={key:mailKey};
  const tid=visible.thread_id,lock=crypto.randomUUID();let claimed=false;
  const patch=async(table,filters,body)=>supa(rest(table,filters),{...admin,method:'PATCH',body,prefer:'return=representation'});
  try{
