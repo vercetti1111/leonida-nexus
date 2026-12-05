@@ -1,0 +1,17 @@
+{
+  "name": "nexus-leonida",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "vars": {
+    "DISCORD_PUBLIC_KEY": "9c0a2fe4fcb508e377ff87bcc0e5885244734c79f752385e25949be946e9dea4",
+    "DISCORD_APPLICATION_ID": "1578728036843388938"
+  }
+}
