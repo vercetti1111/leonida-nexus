@@ -68,3 +68,34 @@ body.workstation-mode{min-height:100dvh;background:#151412;color:#f1e6d2}
 .ws-menu-footer{display:grid;gap:7px;border-top:1px solid #514536;margin-top:10px;padding-top:10px}
 .ws-menu-footer button{text-align:left;font-size:12px}
 @media(max-width:680px){#workstation{padding:8px 8px 64px}.ws-window main#app{padding:17px 13px}.ws-window{min-height:calc(100dvh - 74px)}.ws-tray>span,.ws-desktop-button span,#ws-task-current span{display:none}.ws-taskbar{padding:4px 6px;gap:2px}.theme-lhp .ws-taskbar button{padding:8px}.ws-shortcuts{left:8px;top:10px;gap:5px;grid-template-columns:repeat(1,90px)}.ws-wallmark{left:65%;width:58%}.ws-wallmark img{width:130px;height:130px}.ws-wallmark small{letter-spacing:1px}.ws-shortcut svg{width:30px;height:30px}.ws-window-controls button{min-width:36px!important}}
+
+/* Full-screen Windows-inspired sign-in */
+body.signin-mode{min-height:100dvh;background:#0a1424;color:#f4f6fb}
+.signin-mode>header,.signin-mode>footer{display:none}
+.signin-mode main#app{padding:0;margin:0;max-width:none;min-height:100dvh}
+.signin-screen{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;isolation:isolate;overflow:hidden;padding:100px 24px 75px;background:radial-gradient(ellipse at 70% 25%,#43669b80,transparent 54%),radial-gradient(ellipse at 10% 90%,#243f7380,transparent 60%),linear-gradient(135deg,#101827,#203c62 52%,#0e1b31)}
+.signin-screen:before{content:"";position:absolute;z-index:-1;width:85vw;height:85vw;max-width:1200px;max-height:1200px;border:90px solid #87b9fa16;border-radius:44% 56% 60% 40%;transform:rotate(-38deg);top:-42%;right:-12%;box-shadow:inset 0 0 80px #6598e733,0 0 80px #0004;pointer-events:none}
+.signin-brand{position:absolute;top:26px;left:30px;display:grid;grid-template-columns:48px auto;column-gap:12px;align-items:center}
+.signin-brand img{grid-row:span 2;width:48px;height:48px;object-fit:contain}
+.signin-brand strong{letter-spacing:4px;font-size:19px}
+.signin-brand small{font-size:9px;letter-spacing:1.2px;color:#d1d9e7}
+.signin-panel{width:min(100%,360px);text-align:center;display:flex;flex-direction:column;align-items:stretch}
+.signin-avatar{width:120px;height:120px;display:grid;place-items:center;border-radius:50%;background:#dce8fa28;border:1px solid #ffffff33;margin:0 auto 18px;backdrop-filter:blur(20px)}
+.signin-avatar svg{width:70px;height:70px;color:#edf4ff}
+.signin-panel h1{font-size:29px;font-weight:500;margin:0 0 24px}
+.signin-panel form{display:grid;gap:8px;text-align:left}
+.signin-panel label{font-size:12px;color:#e0e7f2}
+.signin-panel input{max-width:none;width:100%;height:42px;margin:0 0 8px;padding:10px 12px;background:#111b2cbf;border:1px solid #a8b9d466;border-bottom:2px solid #8dc4ff;border-radius:5px;color:white;font:inherit}
+.signin-panel input:focus{outline:2px solid #9dcaff;outline-offset:2px}
+.signin-password{position:relative}
+.signin-password input{padding-right:65px}
+.signin-password button{position:absolute;right:5px;top:4px;background:transparent;border:0;font-size:12px;padding:8px;color:#e0e7f2}
+.signin-panel .signin-primary{background:#e4efff;color:#10223d;border:0;font-weight:600;margin:3px 0}
+.signin-divider{display:flex;align-items:center;gap:12px;margin:20px 0 12px;font-size:12px;color:#c5d0df}
+.signin-divider:before,.signin-divider:after{content:"";flex:1;height:1px;background:#ffffff30}
+.signin-discord{background:#5865f2;color:white;border:1px solid #8991ff70;font-weight:600}
+#signin-message{font-size:13px;color:#ffd9a3;min-height:0;margin:12px 0 0}
+.signin-help{font-size:12px;color:#d2dbea;margin:10px 0;line-height:1.6}
+.signin-bottom{position:absolute;bottom:20px;left:30px;right:30px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#c5d0df}
+#set-password label{display:block}#set-password input{display:block}
+@media(max-width:480px){.signin-brand{top:18px;left:18px}.signin-bottom{left:18px;right:18px;flex-direction:column;gap:4px}.signin-avatar{width:95px;height:95px}.signin-avatar svg{width:55px;height:55px}.signin-screen{padding-top:100px}}
