@@ -1,0 +1,29 @@
+export async function adminPage({app,client,session,esc,isCurrent}){
+ if(!session){app.textContent='Sign in with Discord to continue.';return}
+ const {data:owner,error:ownerError}=await client.from('system_owners').select('user_id').eq('user_id',session.user.id).maybeSingle();
+ if(!isCurrent())return;
+ if(ownerError||!owner){app.textContent='System Owner access required.';return}
+ app.innerHTML='<span class="eyebrow">SYSTEM OWNER · LHP</span><h1>Administration centre</h1><p>Manage Leonida Highway Patrol.</p><div id="admin-notice" role="status"></div><div id="admin-content">Loading…</div>';
+ const root=app.querySelector('#admin-content'),notice=app.querySelector('#admin-notice');
+ const tell=s=>notice.textContent=s;
+ const {data:dept,error:de}=await client.from('departments').select('id,name').eq('code','LHP').single();
+ if(!isCurrent())return;
+ if(de){tell(de.message);return}
+ const id=dept.id;
+ async function load(){
+ const [m,r,d,a]=await Promise.all([client.from('memberships').select('*').eq('department_id',id).order('character_name'),client.from('ranks').select('*').eq('department_id',id).order('sort_order'),client.from('divisions').select('*').eq('department_id',id).order('name'),client.from('audit_logs').select('action,entity,record_id,created_at').order('created_at',{ascending:false}).limit(25)]);
+ if(!isCurrent())return;
+ const err=[m,r,d,a].find(x=>x.error);if(err){tell(err.error.message);return}
+ const ranks=r.data;
+ root.innerHTML='<div class="grid"><div class="card"><span class="tag">PERSONNEL</span><h2>'+m.data.length+'</h2><p>'+m.data.filter(x=>x.active).length+' active</p></div><div class="card"><span class="tag">RANKS</span><h2>'+ranks.length+'</h2></div><div class="card"><span class="tag">DIVISIONS</span><h2>'+d.data.length+'</h2></div></div><h2>Personnel management</h2><div class="card"><form id="new-member"><label>Supabase user UUID <input name="user" required placeholder="Authenticated account UUID"></label><label>Character name <input name="character" required maxlength="100"></label><label>Callsign <input name="callsign" required maxlength="30"></label><label>Rank <select name="rank" required>'+ranks.map(x=>'<option>'+esc(x.name)+'</option>').join('')+'</select></label><button type="submit">Create inactive membership</button></form><p>Memberships are initially inactive. Verify server membership before manually activating a person.</p></div><div class="grid">'+m.data.map(x=>'<form class="card edit-member" data-id="'+esc(x.id)+'"><label>Character <input name="character" required value="'+esc(x.character_name)+'"></label><label>Callsign <input name="callsign" required value="'+esc(x.callsign)+'"></label><label>Rank <select name="rank">'+[...new Set([x.rank_name,...ranks.map(y=>y.name)])].map(y=>'<option '+(y===x.rank_name?'selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label><label><input type="checkbox" name="active" '+(x.active?'checked':'')+'> Active</label><button>Save personnel</button></form>').join('')+'</div><h2>Rank management</h2><form id="new-rank" class="card"><input name="name" placeholder="New rank name" required maxlength="100"><input name="order" type="number" min="0" value="20" required><button>Add rank</button></form><div class="grid">'+ranks.map(x=>'<form class="card edit-rank" data-id="'+esc(x.id)+'"><label>Rank <input name="name" required value="'+esc(x.name)+'"></label><label>Order <input name="order" type="number" required value="'+x.sort_order+'"></label><label>Discord role ID <input name="role" pattern="[0-9]{17,20}" value="'+esc(x.discord_role_id||'')+'"></label><button>Save rank</button></form>').join('')+'</div><h2>Divisions</h2><form id="new-division" class="card"><input name="name" required placeholder="Division name"><button>Add division</button></form><div class="grid">'+d.data.map(x=>'<form class="card edit-division" data-id="'+esc(x.id)+'"><input name="name" required value="'+esc(x.name)+'"><button>Save division</button></form>').join('')+'</div><h2>Recent audit events</h2><div class="card">'+(a.data.map(x=>'<p>'+esc(new Date(x.created_at).toLocaleString())+' · '+esc(x.action)+' · '+esc(x.entity)+'</p>').join('')||'<p>No changes yet.</p>')+'</div><h2>Discord integration</h2><div class="card"><p>LHP guild: 1514843671437119498</p><p>Role mappings can be saved above. Automatic verification and role synchronisation are not yet enabled.</p></div>';
+ const bind=(selector,fn)=>root.querySelectorAll(selector).forEach(form=>form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;try{const result=await fn(new FormData(form),form);if(result.error)throw result.error;tell('Changes saved.');await load()}catch(e){tell(e.message||'Unable to save.');button.disabled=false}}));
+ const val=(f,k)=>String(f.get(k)||'').trim();
+ bind('#new-member',f=>client.from('memberships').insert({user_id:val(f,'user'),department_id:id,character_name:val(f,'character'),callsign:val(f,'callsign'),rank_name:val(f,'rank'),active:false}));
+ bind('.edit-member',(f,form)=>client.from('memberships').update({character_name:val(f,'character'),callsign:val(f,'callsign'),rank_name:val(f,'rank'),active:f.has('active')}).eq('id',form.dataset.id).eq('department_id',id).select('id').single());
+ bind('#new-rank',f=>client.from('ranks').insert({department_id:id,name:val(f,'name'),sort_order:Number(f.get('order'))}));
+ bind('.edit-rank',(f,form)=>client.from('ranks').update({name:val(f,'name'),sort_order:Number(f.get('order')),discord_role_id:val(f,'role')||null}).eq('id',form.dataset.id).eq('department_id',id).select('id').single());
+ bind('#new-division',f=>client.from('divisions').insert({department_id:id,name:val(f,'name')}));
+ bind('.edit-division',(f,form)=>client.from('divisions').update({name:val(f,'name')}).eq('id',form.dataset.id).eq('department_id',id).select('id').single());
+ }
+ await load();
+}
