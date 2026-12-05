@@ -8,3 +8,5 @@ In Discord OAuth2 add https://zskqukktwpotadqgflkc.supabase.co/auth/v1/callback.
 Set interaction endpoint to https://YOUR-WORKER/api/discord/interactions. Install bot with applications.commands scope. Run node scripts/register-discord.mjs with DISCORD_GUILD_ID and DISCORD_BOT_TOKEN in local environment. Do not commit bot token.
 ## Limitations
 Read-only approved memberships, no automatic guild verification or role sync yet. Browser SDK loaded from pinned esm.sh URL; bundle before production. Deployment and live authentication not tested.
+
+Deployment check: Discord endpoint diagnostics rollout, 2026-12-05.
