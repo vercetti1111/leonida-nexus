@@ -63,14 +63,14 @@ export async function mirrorMail(req,env){
   if(message.discord_status==='delivered')return json({ok:true,alreadyDelivered:true});
   if(![thread.sender_account,thread.recipient_account].includes(message.sender_account))throw new DeliveryError('Invalid participants.',403);
   const ids=[thread.sender_account,thread.recipient_account];
-  const members=await supa(rest('memberships',{id:'in.('+ids.join(',')+')',active:'eq.true',select:'id,user_id,department_id'}),admin);
+  const members=await supa(rest('memberships',{id:'in.('+ids.join(',')+')',active:'eq.true',select:'id,user_id,department_id,discord_id'}),admin);
   const accounts=await supa(rest('mail_accounts',{id:'in.('+ids.join(',')+')',active:'eq.true',select:'id,address,department_id'}),admin);
   if(members?.length!==2||accounts?.length!==2||members[0].department_id!==members[1].department_id)throw new DeliveryError('Both participants must have active department memberships.',409);
   const department=await one('departments',{id:'eq.'+members[0].department_id,enabled:'eq.true',code:'eq.LHP',select:'id'},admin);
   if(!department)throw new DeliveryError('Discord delivery is only enabled for LHP.',409);
   const sender=members.find(x=>x.id===message.sender_account);
   if(sender?.user_id!==user.id)throw new DeliveryError('Sender access denied.',403);
-  const discordIds=await Promise.all(members.map(m=>userDiscordId(m.user_id,admin)));
+  const discordIds=await Promise.all(members.map(m=>m.user_id?userDiscordId(m.user_id,admin):SNOWFLAKE.test(m.discord_id||'')?Promise.resolve(m.discord_id):Promise.reject(new DeliveryError('Participant has no registered Discord ID.',409))));
   const channel=await discord(env,'/channels/'+env.DISCORD_MAIL_CHANNEL_ID);
   if(channel.type!==0||channel.guild_id!==env.DISCORD_GUILD_ID)throw new DeliveryError('The mail channel must be a text channel in the LHP server.',409);
   await Promise.all(discordIds.map(id=>discord(env,'/guilds/'+env.DISCORD_GUILD_ID+'/members/'+id)));
