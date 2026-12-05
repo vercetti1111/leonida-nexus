@@ -40,7 +40,7 @@ export async function mirrorMail(req,env){
  let input;try{const raw=await req.text();if(raw.length>1024)return json({error:'Invalid request.'},400);input=JSON.parse(raw)}catch{return json({error:'Invalid request.'},400)}
  const mid=input?.messageId;
  if(!UUID.test(mid||''))return json({error:'Invalid message ID.'},400);
- const missing=[];if(!env.SUPABASE_SECRET_KEY)missing.push('SUPABASE_SECRET_KEY');if(!env.DISCORD_BOT_TOKEN)missing.push('DISCORD_BOT_TOKEN');if(!SNOWFLAKE.test(env.DISCORD_MAIL_CHANNEL_ID||''))missing.push('DISCORD_MAIL_CHANNEL_ID');if(!SNOWFLAKE.test(env.DISCORD_GUILD_ID||''))missing.push('DISCORD_GUILD_ID');if(missing.length)return json({error:'Discord mail configuration missing or invalid: '+missing.join(', ')+'. Your email remains saved.'},503);
+ const missing=[];if(!env.SUPABASE_SECRET_KEY)missing.push('SUPABASE_SECRET_KEY');if(!env.DISCORD_BOT_TOKEN)missing.push('DISCORD_BOT_TOKEN');if(missing.length)return json({error:'Discord mail configuration missing or invalid: '+missing.join(', ')+'. Your email remains saved.'},503);
  let user,visible,own;
  try{
   user=await supa('/auth/v1/user',{token});
@@ -65,28 +65,41 @@ export async function mirrorMail(req,env){
   const ids=[thread.sender_account,thread.recipient_account];
   const members=await supa(rest('memberships',{id:'in.('+ids.join(',')+')',active:'eq.true',select:'id,user_id,department_id,discord_id'}),admin);
   const accounts=await supa(rest('mail_accounts',{id:'in.('+ids.join(',')+')',active:'eq.true',select:'id,address,department_id'}),admin);
-  if(members?.length!==2||accounts?.length!==2||members[0].department_id!==members[1].department_id)throw new DeliveryError('Both participants must have active department memberships.',409);
-  const department=await one('departments',{id:'eq.'+members[0].department_id,enabled:'eq.true',code:'eq.LHP',select:'id'},admin);
-  if(!department)throw new DeliveryError('Discord delivery is only enabled for LHP.',409);
+  if(members?.length!==2||accounts?.length!==2)throw new DeliveryError('Both participants must have active department memberships.',409);
+  const departments=await supa(rest('departments',{id:'in.('+[...new Set(members.map(m=>m.department_id))].join(',')+')',enabled:'eq.true',select:'id'}),admin);
+  if(members.some(m=>!departments.some(d=>d.id===m.department_id)))throw new DeliveryError('Both departments must be enabled.',409);
+  const recipient=members.find(m=>m.id===thread.recipient_account);
+  const settings=await one('department_discord_settings',{department_id:'eq.'+recipient.department_id,enabled:'eq.true',select:'guild_id,mail_channel_id'},admin);
+  if(!settings)throw new DeliveryError('Recipient department Discord mail is not configured. The website email remains saved.',409);
+  const guild=thread.discord_thread_id?thread.discord_guild_id:settings.guild_id;
+  const parent=thread.discord_thread_id?thread.discord_parent_id:settings.mail_channel_id;
+  if(!SNOWFLAKE.test(guild||'')||!SNOWFLAKE.test(parent||''))throw new DeliveryError('Invalid department thread configuration.',409);
   const sender=members.find(x=>x.id===message.sender_account);
   if(sender?.user_id!==user.id)throw new DeliveryError('Sender access denied.',403);
   const discordIds=await Promise.all(members.map(m=>m.user_id?userDiscordId(m.user_id,admin):SNOWFLAKE.test(m.discord_id||'')?Promise.resolve(m.discord_id):Promise.reject(new DeliveryError('Participant has no registered Discord ID.',409))));
-  const channel=await discord(env,'/channels/'+env.DISCORD_MAIL_CHANNEL_ID);
-  if(channel.type!==0||channel.guild_id!==env.DISCORD_GUILD_ID)throw new DeliveryError('The mail channel must be a text channel in the LHP server.',409);
-  await Promise.all(discordIds.map(id=>discord(env,'/guilds/'+env.DISCORD_GUILD_ID+'/members/'+id)));
+  const channel=await discord(env,'/channels/'+parent);
+  if(channel.type!==0||channel.guild_id!==guild)throw new DeliveryError('The mail channel must be a text channel in the configured recipient server.',409);
+  const recipientDiscord=discordIds[members.findIndex(m=>m.id===thread.recipient_account)];
+  const present=[];
+  for(const id of new Set(discordIds)){
+   const response=await fetch('https://discord.com/api/v10/guilds/'+guild+'/members/'+id,{headers:{Authorization:'Bot '+env.DISCORD_BOT_TOKEN}});
+   if(response.status===404){if(id===recipientDiscord)throw new DeliveryError('The original recipient is not a member of the destination Discord server.',409);continue}
+   if(!response.ok)throw new DeliveryError('Unable to verify Discord server membership (HTTP '+response.status+').');
+   present.push(id);
+  }
   let threadId=thread.discord_thread_id;
   if(!threadId){
    const created=await discord(env,'/channels/'+channel.id+'/threads','POST',{name:'NEXUS Mail · '+tid.slice(0,8),type:12,invitable:false,auto_archive_duration:1440});
-   if(created.type!==12||created.parent_id!==channel.id||created.guild_id!==env.DISCORD_GUILD_ID)throw new DeliveryError('Discord did not create a private thread.');
+   if(created.type!==12||created.parent_id!==channel.id||created.guild_id!==guild)throw new DeliveryError('Discord did not create a private thread.');
    threadId=created.id;
-   const saved=await patch('mail_threads',{id:'eq.'+tid,mirror_lock_token:'eq.'+lock},{discord_thread_id:threadId});
+   const saved=await patch('mail_threads',{id:'eq.'+tid,mirror_lock_token:'eq.'+lock},{discord_thread_id:threadId,discord_guild_id:guild,discord_parent_id:parent});
    if(!saved?.length)throw new DeliveryError('Unable to save thread mapping.');
   }
   const target=await discord(env,'/channels/'+threadId);
-  if(target.type!==12||target.parent_id!==channel.id||target.guild_id!==env.DISCORD_GUILD_ID||target.thread_metadata?.invitable!==false)throw new DeliveryError('Thread privacy validation failed.');
+  if(target.type!==12||target.parent_id!==channel.id||target.guild_id!==guild||target.thread_metadata?.invitable!==false)throw new DeliveryError('Thread privacy validation failed.');
   if(target.thread_metadata?.locked)throw new DeliveryError('This Discord thread is locked.',409);
   if(target.thread_metadata?.archived)await discord(env,'/channels/'+threadId,'PATCH',{archived:false});
-  await Promise.all(discordIds.map(id=>discord(env,'/channels/'+threadId+'/thread-members/'+id,'PUT')));
+  await Promise.all(present.map(id=>discord(env,'/channels/'+threadId+'/thread-members/'+id,'PUT')));
   const from=accounts.find(a=>a.id===message.sender_account),to=accounts.find(a=>a.id!==message.sender_account);
   const sent=await discord(env,'/channels/'+threadId+'/messages','POST',{
    embeds:[{title:thread.subject,description:message.body,color:12756088,fields:[{name:'From',value:from.address},{name:'To',value:to.address},{name:'NEXUS Mail',value:'[Open the email chain and attachments](https://nexus-leonida.hw0dwallpapers.workers.dev/#mail/'+tid+')'}],footer:{text:'Reply in NEXUS Mail to keep the conversation synchronised.'}}],
