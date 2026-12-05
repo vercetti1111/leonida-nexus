@@ -1,15 +1,16 @@
+import {sealFor} from './branding.js';
 const apps=[
-['desktop','Desktop','desktop'],['department/LHP','Department','shield'],['portal','Personnel','users'],['directory','Personnel Directory','contacts'],['mail','NEXUS Mail','mail'],['reports','Reports Desk','clipboard'],['admin','Administration','settings'],['discord-settings','Discord Settings','settings'],['account','Account Settings','settings']
+['desktop','Desktop','desktop'],['department/LHP','Department','shield'],['portal','Personnel','users'],['directory','Personnel Directory','contacts'],['mail','NEXUS Mail','mail'],['reports','Reports Desk','clipboard'],['admin','Administration','settings'],['discord-settings','Discord Settings','settings'],['branding','Department Branding','settings'],['account','Account Settings','settings']
 ];
 const paths={contacts:'<rect x="5" y="3" width="16" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4"/><circle cx="13" cy="10" r="3"/><path d="M8 18a5 5 0 0 1 10 0"/>',desktop:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v2"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>',clipboard:'<rect x="5" y="5" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M9 12h6m-6 4h6"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'};
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[k]+'</svg>';
 let clock=null,lastApp='portal',expanded=false,owner=false,activeDepartment=null;
 function departmentApps(){return apps.map(a=>a[0]==='department/LHP'?['department/'+activeDepartment?.code,a[1],a[2]]:a)}
-function available(){return departmentApps().filter(a=>(a[0]!=='admin'||(owner&&activeDepartment?.code==='LHP'))&&(a[0]!=='discord-settings'||owner))}
+function available(){return departmentApps().filter(a=>(a[0]!=='admin'||(owner&&activeDepartment?.code==='LHP'))&&(!['discord-settings','branding'].includes(a[0])||owner))}
 function buttons(kind){return available().filter(a=>kind!=='shortcut'||a[0]!=='desktop').map(a=>'<button type="button" class="ws-'+kind+'" data-page="'+a[0]+'">'+icon(a[2])+'<span>'+a[1]+'</span></button>').join('')}
 export function workstation(p,session,department=null,canSwitch=false){
  if(activeDepartment?.code!==department?.code){lastApp='portal';expanded=false;document.querySelector('main#app').classList.remove('ws-expanded')}activeDepartment=department;
- const active=!!session&&!!department&&(p==='desktop'||p==='department/'+department.code||['portal','admin','reports','mail','account','directory','discord-settings'].includes(p)||p.startsWith('mail/'));
+ const active=!!session&&!!department&&(p==='desktop'||p==='department/'+department.code||['portal','admin','reports','mail','account','directory','discord-settings','branding'].includes(p)||p.startsWith('mail/'));
  const root=document.querySelector('#workstation'),win=document.querySelector('#workspace-window'),app=document.querySelector('#app');
  document.body.classList.toggle('workstation-mode',active);
  root.hidden=!active;
@@ -17,7 +18,7 @@ export function workstation(p,session,department=null,canSwitch=false){
  const key=p.startsWith('mail/')?'mail':p;
  if(key!=='desktop')lastApp=key;
  const item=departmentApps().find(a=>a[0]===key)||apps[0];
- const seal=department.code==='LHP'?'/lhp-seal.svg':'/ldle-seal.svg';
+ const seal=sealFor(department);
  root.querySelector('.ws-wallmark img').src=seal;root.querySelector('.ws-wallmark div').textContent=department.name.toUpperCase();root.querySelector('.ws-menu-heading img').src=seal;root.querySelector('#ws-switch').hidden=!canSwitch;
  win.hidden=key==='desktop';
  root.querySelector('#ws-shortcuts').hidden=key!=='desktop';
