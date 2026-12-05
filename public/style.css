@@ -24,3 +24,47 @@ body.theme-lhp{background:#101010;color:#f1e6d2}
 @media(max-width:720px){.mail-shell{grid-template-columns:1fr}.mail-nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap}.mail-nav button{width:auto;flex:1 1 95px;text-align:center}.mail-nav p{width:100%}.mail-toolbar button{font-size:12px;padding:7px 8px}.mail-top h2{font-size:20px}}
 
 .report-form,.report-list,.report-detail{margin-top:20px}.report-form form{display:grid;gap:14px}.report-form label,.report-action label{display:block}.report-form input,.report-form select,.report-form textarea,.report-action textarea{display:block;width:100%;max-width:600px;margin:6px 0}.report-form textarea,.report-action textarea{background:#171717;color:#f1e6d2;border:1px solid #66553e;border-radius:6px;padding:12px;font:inherit;resize:vertical}.report-form button{justify-self:start}.report-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.report-controls button[aria-current="page"]{background:#3b3124;border-color:#c2a478}.report-table-scroll{overflow-x:auto}.report-table{width:100%;border-collapse:collapse;text-align:left;min-width:750px}.report-table th,.report-table td{padding:12px 10px;border-bottom:1px solid #514536}.report-table th{color:#c2a478;font-size:12px;text-transform:uppercase}.report-table td button{margin:0}.report-status{font-size:12px;font-weight:600}.report-status.pending{color:#e6cda6}.report-status.approved{color:#86d6a0}.report-status.returned{color:#f5a89b}.report-notes{white-space:pre-wrap;overflow-wrap:anywhere}.report-detail h3{margin-top:24px}
+
+/* Department workstation shell */
+#workstation[hidden],#workstation [hidden]{display:none!important}
+body.workstation-mode{min-height:100dvh;background:#151412;color:#f1e6d2}
+.workstation-mode>header,.workstation-mode>footer{display:none}
+#workstation{min-height:100dvh;position:relative;padding:24px 24px 76px;isolation:isolate}
+.ws-wallpaper{position:fixed;inset:0 0 54px;background:radial-gradient(ellipse at 65% 43%,#332c22 0,#201d18 38%,#111110 78%);z-index:-1;overflow:hidden}
+.ws-wallmark{position:absolute;top:48%;left:58%;transform:translate(-50%,-50%);width:min(75%,650px);text-align:center;letter-spacing:4px;color:#c2a478;font-weight:700;font-size:clamp(15px,2.3vw,28px);text-shadow:0 2px 8px #000}
+.ws-wallmark img{display:block;width:clamp(130px,25vw,270px);height:clamp(130px,25vw,270px);object-fit:contain;margin:0 auto 20px;filter:drop-shadow(0 10px 20px #0008)}
+.ws-wallmark small{display:block;font-size:11px;letter-spacing:3px;color:#a99b85;margin-top:12px}
+.ws-shortcuts{position:absolute;top:22px;left:20px;display:grid;grid-template-columns:repeat(1,105px);gap:13px;z-index:1}
+.theme-lhp button.ws-shortcut{background:transparent;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 5px;font-size:12px;text-shadow:0 1px 4px #000;text-align:center}
+.theme-lhp button.ws-shortcut:hover,.theme-lhp button.ws-shortcut:focus-visible{background:#c2a47820;border-color:#c2a47866}
+.ws-shortcut svg{width:38px;height:38px;color:#d6bd93;filter:drop-shadow(0 3px 4px #0008)}
+.ws-window{position:relative;max-width:1440px;margin:0 auto;background:#171717;border:1px solid #66553e;border-radius:9px;overflow:hidden;box-shadow:0 15px 60px #0009;min-height:calc(100dvh - 102px)}
+.ws-titlebar{height:42px;display:flex;gap:9px;align-items:center;background:#2c2720;border-bottom:1px solid #514536;padding-left:13px;font-size:13px;user-select:none}
+.ws-titlebar svg{width:19px;height:19px;color:#c2a478;display:block}
+.ws-window-controls{margin-left:auto;display:flex;align-self:stretch}
+.theme-lhp .ws-window-controls button{border:0;border-radius:0;background:transparent;min-width:44px;font-size:19px;padding:0}
+.theme-lhp .ws-window-controls button:hover{background:#ffffff14}.theme-lhp #ws-close:hover{background:#a53434;color:white}
+.ws-window main#app{max-width:none;margin:0;padding:25px 28px;min-height:0}
+.ws-window:has(main.ws-expanded){max-width:none}
+.workstation-mode:has(main.ws-expanded) #workstation{padding:0 0 54px}
+.workstation-mode:has(main.ws-expanded) .ws-window{border-radius:0;border:0;min-height:calc(100dvh - 54px)}
+.ws-window h1{font-size:clamp(26px,3.2vw,42px)}
+.ws-taskbar{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:6px;height:54px;padding:5px 12px;background:#25211bf5;border-top:1px solid #66553e;backdrop-filter:blur(16px)}
+.theme-lhp .ws-taskbar button{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid transparent;background:transparent;border-radius:5px;white-space:nowrap;font-size:13px;min-height:40px}
+.ws-taskbar svg{width:21px;height:21px;color:#d6bd93;flex-shrink:0}
+.theme-lhp .ws-taskbar button:hover,.theme-lhp .ws-taskbar button[aria-expanded=true]{background:#ffffff10;border-color:#66553e}
+.theme-lhp #ws-task-current{background:#c2a47816;border-bottom:2px solid #c2a478}
+.ws-tray{margin-left:auto;display:flex;align-items:center;gap:15px;font-size:11px;color:#bfb099}
+.ws-tray div{text-align:right;display:grid;gap:3px;color:#f1e6d2}
+.ws-tray small{font-size:10px}
+.ws-start-menu{position:fixed;left:12px;bottom:62px;z-index:30;width:min(340px,calc(100vw - 24px));background:#25221e;border:1px solid #66553e;box-shadow:0 10px 45px #000b;border-radius:10px;padding:14px}
+.ws-menu-heading{display:flex;align-items:center;gap:12px;padding:8px 6px 16px;border-bottom:1px solid #514536;margin-bottom:10px}
+.ws-menu-heading img{width:46px;height:46px;object-fit:contain}
+.ws-menu-heading small{display:block;color:#bfb099;margin-top:4px}
+#ws-launchers{display:grid;gap:4px}
+.theme-lhp button.ws-launcher{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;padding:12px}
+.ws-launcher svg{width:23px;height:23px;color:#c2a478}
+.theme-lhp button.ws-launcher:hover{background:#ffffff12}
+.ws-menu-footer{display:grid;gap:7px;border-top:1px solid #514536;margin-top:10px;padding-top:10px}
+.ws-menu-footer button{text-align:left;font-size:12px}
+@media(max-width:680px){#workstation{padding:8px 8px 64px}.ws-window main#app{padding:17px 13px}.ws-window{min-height:calc(100dvh - 74px)}.ws-tray>span,.ws-desktop-button span,#ws-task-current span{display:none}.ws-taskbar{padding:4px 6px;gap:2px}.theme-lhp .ws-taskbar button{padding:8px}.ws-shortcuts{left:8px;top:10px;gap:5px;grid-template-columns:repeat(1,90px)}.ws-wallmark{left:65%;width:58%}.ws-wallmark img{width:130px;height:130px}.ws-wallmark small{letter-spacing:1px}.ws-shortcut svg{width:30px;height:30px}.ws-window-controls button{min-width:36px!important}}
