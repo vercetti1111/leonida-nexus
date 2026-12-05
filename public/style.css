@@ -103,3 +103,49 @@ body.signin-mode{min-height:100dvh;background:#0a1424;color:#f4f6fb}
 .department-gate{width:min(100%,540px);text-align:center}.department-gate h1{font-size:30px;line-height:1.2}.department-gate p{color:#d2dbea}.department-gate #department-options{display:grid;gap:10px;margin:20px 0}.department-gate button{background:#14243cdd;border:1px solid #879fbd66;color:#f4f6fb}.department-gate .department-option{display:flex;align-items:center;gap:14px;text-align:left;padding:15px}.department-option img{width:52px;height:52px;object-fit:contain}.department-option span:nth-child(2){flex:1;min-width:0}.department-option small{display:block;color:#c5d0df;margin-top:6px}.department-gate #gate-signout,.department-gate #gate-retry{margin:5px}.department-option:hover{background:#38577b}.department-gate #guild-detection{font-size:13px}
 
 .directory-profile,.directory-list{margin-top:20px}.directory-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.directory-actions input{flex:1;min-width:180px;max-width:600px}.directory-hint{font-size:12px;color:#c7b9a3}.directory-copy button{font-size:11px;padding:4px 8px;margin-top:5px!important}.directory-table td{overflow-wrap:anywhere}.directory-table .tag{margin-left:6px}.directory-profile label{display:block;font-weight:600}#directory-message{min-height:1em;color:#e6cda6}.directory-stats h2{margin:12px 0 0}@media(max-width:600px){.directory-actions input{flex-basis:100%}}
+
+/* Shared workstation layout for additional department themes */
+.theme-default button.ws-shortcut,.theme-vcpd button.ws-shortcut{background:transparent;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 5px;font-size:12px;text-align:center}
+.theme-default .ws-window-controls button,.theme-vcpd .ws-window-controls button{border:0;border-radius:0;background:transparent;min-width:44px;font-size:19px;padding:0}
+.theme-default .ws-taskbar button,.theme-vcpd .ws-taskbar button{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid transparent;background:transparent;border-radius:5px;white-space:nowrap;font-size:13px;min-height:40px}
+.theme-default button.ws-launcher,.theme-vcpd button.ws-launcher{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;padding:12px}
+.theme-default .ws-wallpaper{background:radial-gradient(ellipse at 65% 43%,#243d59,#101d2d 75%)}
+.theme-default .ws-window,.theme-default .ws-start-menu{background:#142132;border-color:#35465c}
+.theme-default .ws-titlebar,.theme-default .ws-taskbar{background:#101b2b;border-color:#35465c}
+.theme-default button.ws-shortcut:hover,.theme-default button.ws-launcher:hover,.theme-default .ws-taskbar button:hover{background:#ffffff16}
+body.theme-vcpd,body.theme-vcpd.workstation-mode{background:#eef4ff;color:#12213d}
+.theme-vcpd header,.theme-vcpd .card,.theme-vcpd .notice{background:#fff;border-color:#c9d8ff;color:#12213d}
+.theme-vcpd p,.theme-vcpd .brand small,.theme-vcpd footer,.theme-vcpd .directory-hint{color:#4d628f}
+.theme-vcpd .hero{background:linear-gradient(115deg,#fff,#edf3ff);border-color:#c9d8ff}
+.theme-vcpd .eyebrow,.theme-vcpd .tag,.theme-vcpd a,.theme-vcpd .mark,.theme-vcpd .report-table th{color:#1149e6}
+.theme-vcpd button,.theme-vcpd input,.theme-vcpd select,.theme-vcpd textarea{background:#fff;border:1px solid #b9cbfb;color:#12213d;border-radius:6px}
+.theme-vcpd select{padding:10px}
+.theme-vcpd input[type=checkbox]{width:auto;margin:8px}
+.theme-vcpd .gold,.theme-vcpd .discord{background:#1149e6;color:#fff;border:0}
+.theme-vcpd button:hover:not(:disabled){border-color:#1149e6}
+.theme-vcpd button:focus-visible,.theme-vcpd input:focus-visible,.theme-vcpd select:focus-visible,.theme-vcpd textarea:focus-visible{outline:2px solid #1149e6}
+.theme-vcpd .ws-wallpaper{background:radial-gradient(ellipse at 65% 43%,#fff 0,#dce8ff 35%,#b7d0ff 85%)}
+.theme-vcpd .ws-wallmark{color:#1149e6;text-shadow:none}
+.theme-vcpd .ws-wallmark small,.theme-vcpd .ws-tray,.theme-vcpd .ws-tray div,.theme-vcpd .ws-menu-heading small{color:#4d628f}
+.theme-vcpd .ws-wallmark img{filter:drop-shadow(0 10px 20px #123b8730)}
+.theme-vcpd .ws-shortcut svg,.theme-vcpd .ws-taskbar svg,.theme-vcpd .ws-launcher svg,.theme-vcpd .ws-titlebar svg{color:#1149e6;filter:none}
+.theme-vcpd .ws-window,.theme-vcpd .ws-start-menu{background:#fff;border-color:#c9d8ff;box-shadow:0 15px 45px #1149e61f}
+.theme-vcpd .ws-titlebar,.theme-vcpd .ws-taskbar{background:#f5f8ff;border-color:#c9d8ff;color:#12213d}
+.theme-vcpd .ws-menu-heading,.theme-vcpd .ws-menu-footer{border-color:#c9d8ff}
+.theme-vcpd button.ws-shortcut:hover,.theme-vcpd button.ws-launcher:hover,.theme-vcpd .ws-taskbar button:hover,.theme-vcpd .ws-taskbar button[aria-expanded=true],.theme-vcpd .ws-window-controls button:hover{background:#e7efff}
+.theme-vcpd #ws-close:hover{background:#b82e36;color:white}
+.theme-vcpd #ws-task-current{background:#e7efff;border-bottom:2px solid #1149e6}
+.theme-vcpd .mail-nav button[aria-current=page],.theme-vcpd .report-controls button[aria-current=page]{background:#e7efff;color:#1149e6;border-color:#b9cbfb}
+.theme-vcpd .mail-item{background:#f5f8ff!important}
+.theme-vcpd .mail-item:hover,.theme-vcpd .mail-item:focus-visible{background:#e7efff!important;border-color:#1149e6!important}
+.theme-vcpd .mail-body,.theme-vcpd .mail-preview,.theme-vcpd .report-form textarea,.theme-vcpd .report-action textarea{background:#f5f8ff;color:#12213d;border-color:#b9cbfb}
+.theme-vcpd .mail-item small,.theme-vcpd .mail-editor-meta small,.theme-vcpd .mail-delivery small,.theme-vcpd .mail-file-label,.theme-vcpd .mail-quote{color:#4d628f}
+.theme-vcpd .mail-status,.theme-vcpd #directory-message{color:#1149e6!important}
+.theme-vcpd .mail-contact,.theme-vcpd .mail-delivery,.theme-vcpd .report-table th,.theme-vcpd .report-table td{border-color:#c9d8ff}
+.theme-vcpd .mail-quote{border-color:#1149e6}
+.theme-vcpd .mail-file-label input::file-selector-button{background:#e7efff;color:#12213d;border-color:#b9cbfb}
+.theme-vcpd .report-status.pending{color:#845b00}.theme-vcpd .report-status.approved{color:#167044}.theme-vcpd .report-status.returned{color:#b12636}
+.department-gate button.option-vcpd{background:#fff;color:#12213d;border-color:#b9cbfb}.department-gate button.option-vcpd small{color:#4d628f}.department-gate button.option-vcpd:hover{background:#e7efff}
+.branding-editor{max-width:680px;margin-top:20px}.branding-preview{width:170px;height:170px;object-fit:contain;display:block;margin:15px 0}.branding-editor label{display:block;margin:12px 0}.branding-editor select,.branding-editor input{display:block;width:100%;max-width:550px;margin:8px 0}#branding-department{display:block;max-width:100%;padding:10px;margin:10px 0}.branding-editor [role=status]{overflow-wrap:anywhere}
+.ws-start-menu{max-height:calc(100dvh - 80px);overflow-y:auto}.ws-shortcuts{max-height:calc(100dvh - 80px);overflow-y:auto}
+@media(max-width:680px){.theme-vcpd .ws-taskbar button,.theme-default .ws-taskbar button{padding:8px}}
